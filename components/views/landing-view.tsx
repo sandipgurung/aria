@@ -19,6 +19,8 @@ import {
 } from "lucide-react"
 
 export function LandingView({ onGetStarted }: { onGetStarted: (view: "dashboard" | "chat" | "quiz") => void }) {
+  const ollamaAvailable = process.env.NODE_ENV !== "production"
+
   return (
     <div className="mx-auto max-w-5xl space-y-16 py-4 animate-in fade-in duration-500">
       {/* Hero Section */}
@@ -32,7 +34,7 @@ export function LandingView({ onGetStarted }: { onGetStarted: (view: "dashboard"
 
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary backdrop-blur mb-6 shadow-sm">
           <Sparkles className="size-3.5" />
-          <span>Anime AI Study Companion · Gemini 1.5 & Local Ollama</span>
+          <span>{ollamaAvailable ? "Anime AI Study Companion · Gemini 1.5 & Local Ollama" : "Anime AI Study Companion"}</span>
         </div>
 
         <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl sm:leading-tight">
@@ -40,7 +42,8 @@ export function LandingView({ onGetStarted }: { onGetStarted: (view: "dashboard"
         </h1>
 
         <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg leading-relaxed">
-          Your warm, encouraging anime AI study senpai. Get step-by-step explanations, custom AI quizzes, and focus sessions — powered by <strong className="text-foreground">Cloud Gemini</strong> or <strong className="text-foreground">100% Private Local Ollama</strong>.
+          Your warm, encouraging anime AI study senpai. Get step-by-step explanations, custom AI quizzes, and focus sessions — powered by <strong className="text-foreground">Cloud Gemini</strong>
+          {ollamaAvailable && <> or <strong className="text-foreground">100% Private Local Ollama</strong></>}.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
@@ -76,10 +79,12 @@ export function LandingView({ onGetStarted }: { onGetStarted: (view: "dashboard"
             </div>
 
             {/* Provider indicator badge */}
-            <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-              <Cpu className="size-3.5" />
-              <span>Ollama (llama3.2:3b) Active</span>
-            </div>
+            {ollamaAvailable && (
+              <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                <Cpu className="size-3.5" />
+                <span>Ollama (llama3.2:3b) Active</span>
+              </div>
+            )}
           </div>
 
           <div className="space-y-3 text-left">
@@ -101,11 +106,17 @@ export function LandingView({ onGetStarted }: { onGetStarted: (view: "dashboard"
       {/* Dual AI Engine Feature Spotlight */}
       <section className="space-y-6">
         <div className="text-center">
-          <h2 className="font-display text-2xl font-extrabold sm:text-3xl">Dual AI Architecture</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Choose between ultra-fast cloud processing or complete local privacy.</p>
+          <h2 className="font-display text-2xl font-extrabold sm:text-3xl">
+            {ollamaAvailable ? "Dual AI Architecture" : "AI Study Companion"}
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {ollamaAvailable
+              ? "Choose between ultra-fast cloud processing or complete local privacy."
+              : "Get friendly, focused study support powered by Google Gemini."}
+          </p>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className={`grid gap-6 ${ollamaAvailable ? "sm:grid-cols-2" : "mx-auto max-w-xl"}`}>
           <Card className="relative overflow-hidden p-6 space-y-4 border-primary/30 bg-primary/5">
             <div className="flex items-center gap-3">
               <span className="grid size-12 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-md">
@@ -132,31 +143,33 @@ export function LandingView({ onGetStarted }: { onGetStarted: (view: "dashboard"
             </ul>
           </Card>
 
-          <Card className="relative overflow-hidden p-6 space-y-4 border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-500/10">
-            <div className="flex items-center gap-3">
-              <span className="grid size-12 place-items-center rounded-2xl bg-emerald-600 text-white shadow-md">
-                <Cpu className="size-6" />
-              </span>
-              <div>
-                <h3 className="font-bold text-lg">Local Ollama</h3>
-                <p className="text-xs text-muted-foreground">100% Offline & Private</p>
+          {ollamaAvailable && (
+            <Card className="relative overflow-hidden p-6 space-y-4 border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-500/10">
+              <div className="flex items-center gap-3">
+                <span className="grid size-12 place-items-center rounded-2xl bg-emerald-600 text-white shadow-md">
+                  <Cpu className="size-6" />
+                </span>
+                <div>
+                  <h3 className="font-bold text-lg">Local Ollama</h3>
+                  <p className="text-xs text-muted-foreground">100% Offline & Private</p>
+                </div>
               </div>
-            </div>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
-                <span>Runs directly on your computer hardware</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
-                <span>Supports <code>llama3.2:3b</code>, <code>mistral</code>, <code>phi3</code></span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
-                <span>No internet required & zero API cost</span>
-              </li>
-            </ul>
-          </Card>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
+                  <span>Runs directly on your computer hardware</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
+                  <span>Supports <code>llama3.2:3b</code>, <code>mistral</code>, <code>phi3</code></span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
+                  <span>No internet required & zero API cost</span>
+                </li>
+              </ul>
+            </Card>
+          )}
         </div>
       </section>
 

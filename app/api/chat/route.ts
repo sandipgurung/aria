@@ -5,9 +5,33 @@ import {
   toUIMessageStream,
   type UIMessage,
 } from "ai"
-import { getLanguageModel, type AISettings } from "@/lib/ai-providers"
+import { getLanguageModel } from "@/lib/ai-providers"
+import { enforceAiRateLimit } from "@/lib/ai-rate-limit"
+import { aiSettingsRequestSchema } from "@/lib/ai-request-schema"
+import { z } from "zod"
 
 export const maxDuration = 30
+
+const textPartSchema = z.object({
+  type: z.literal("text"),
+  text: z.string().max(4000),
+}).passthrough()
+
+const messageShapeSchema = z.object({
+  id: z.string().min(1).max(128),
+  role: z.enum(["user", "assistant"]),
+  parts: z.array(textPartSchema).min(1).max(20),
+}).passthrough()
+
+const messageSchema = z.custom<UIMessage>((value) => messageShapeSchema.safeParse(value).success)
+
+const chatRequestSchema = z.object({
+  messages: z.array(messageSchema).min(1).max(20),
+  aiSettings: aiSettingsRequestSchema.optional(),
+}).passthrough()
+
+const MAX_CHAT_BODY_BYTES = 64 * 1024
+const MAX_CHAT_CHARACTERS = 16_000
 
 const ARIA_SYSTEM = `You are Aria, a warm, upbeat anime-style AI study companion.
 
@@ -27,13 +51,42 @@ How you teach:
 Keep responses concise and genuinely helpful. You are here to make studying feel lighter and clearer.`
 
 export async function POST(req: Request) {
-  const { messages, aiSettings }: { messages: UIMessage[]; aiSettings?: Partial<AISettings> } = await req.json()
+  const rateLimitResponse = await enforceAiRateLimit(req)
+  if (rateLimitResponse) return rateLimitResponse
+
+  const contentLength = Number(req.headers.get("content-length") || 0)
+  if (contentLength > MAX_CHAT_BODY_BYTES) {
+    return Response.json({ error: "Chat request is too large." }, { status: 413 })
+  }
+
+  const parsedRequest = chatRequestSchema.safeParse(await req.json())
+  if (!parsedRequest.success) {
+    return Response.json({ error: "Invalid chat request." }, { status: 400 })
+  }
+
+  const { messages, aiSettings } = parsedRequest.data
+  const totalCharacters = messages.reduce(
+    (total, message) =>
+      total + message.parts.reduce(
+        (messageTotal, part) => messageTotal + (part.type === "text" ? part.text.length : 0),
+        0,
+      ),
+    0,
+  )
+  if (totalCharacters > MAX_CHAT_CHARACTERS) {
+    return Response.json({ error: "Chat history is too large." }, { status: 413 })
+  }
+
+  if (process.env.NODE_ENV === "production" && aiSettings?.provider === "ollama") {
+    return Response.json({ error: "Ollama is unavailable on the hosted site." }, { status: 400 })
+  }
 
   try {
     const model = getLanguageModel(aiSettings)
 
     const result = streamText({
       model,
+      maxOutputTokens: 1200,
       system: ARIA_SYSTEM,
       messages: await convertToModelMessages(messages),
     })

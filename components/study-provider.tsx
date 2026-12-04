@@ -41,7 +41,11 @@ export function StudyProvider({ children }: { children: ReactNode }) {
       const saved = localStorage.getItem("aria_ai_settings")
       if (saved) {
         const parsed = JSON.parse(saved)
-        setAiSettings((prev) => ({ ...prev, ...parsed }))
+        setAiSettings((prev) => ({
+          ...prev,
+          ...parsed,
+          ...(process.env.NODE_ENV === "production" ? { provider: "gemini" } : {}),
+        }))
       }
     } catch {}
   }, [])

@@ -21,6 +21,10 @@ export function getLanguageModel(settings?: Partial<AISettings>) {
   const provider = settings?.provider || DEFAULT_AI_SETTINGS.provider
 
   if (provider === "ollama") {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("Ollama is unavailable on the hosted site.")
+    }
+
     const rawUrl = settings?.ollamaUrl || DEFAULT_AI_SETTINGS.ollamaUrl
     const cleanUrl = rawUrl.trim().replace(/\/$/, "")
     const baseURL = cleanUrl.endsWith("/v1") ? cleanUrl : `${cleanUrl}/v1`
@@ -35,7 +39,7 @@ export function getLanguageModel(settings?: Partial<AISettings>) {
   }
 
   // Gemini provider
-  const modelName = settings?.geminiModel || DEFAULT_AI_SETTINGS.geminiModel
+  const modelName = DEFAULT_AI_SETTINGS.geminiModel
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY
 
   if (!apiKey) {

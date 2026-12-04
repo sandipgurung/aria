@@ -12,7 +12,8 @@ export function AiModelSelector({ className }: { className?: string }) {
   const [ollamaUrl, setOllamaUrl] = useState(aiSettings.ollamaUrl)
   const [ollamaModel, setOllamaModel] = useState(aiSettings.ollamaModel)
 
-  const isOllama = aiSettings.provider === "ollama"
+  const ollamaAvailable = process.env.NODE_ENV !== "production"
+  const isOllama = ollamaAvailable && aiSettings.provider === "ollama"
 
   const saveSettings = () => {
     updateAiSettings({
@@ -40,20 +41,22 @@ export function AiModelSelector({ className }: { className?: string }) {
           <span>Gemini</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => updateAiSettings({ provider: "ollama" })}
-          className={cn(
-            "flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all",
-            isOllama
-              ? "bg-emerald-600 text-white shadow-sm dark:bg-emerald-500"
-              : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
-          )}
-        >
-          <Cpu className="size-3.5" />
-          <span>Local Ollama</span>
-          <span className="hidden text-[10px] opacity-80 sm:inline">({aiSettings.ollamaModel})</span>
-        </button>
+        {ollamaAvailable && (
+          <button
+            type="button"
+            onClick={() => updateAiSettings({ provider: "ollama" })}
+            className={cn(
+              "flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all",
+              isOllama
+                ? "bg-emerald-600 text-white shadow-sm dark:bg-emerald-500"
+                : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+            )}
+          >
+            <Cpu className="size-3.5" />
+            <span>Local Ollama</span>
+            <span className="hidden text-[10px] opacity-80 sm:inline">({aiSettings.ollamaModel})</span>
+          </button>
+        )}
       </div>
 
       {/* Settings Modal Toggle */}
