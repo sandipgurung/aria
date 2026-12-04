@@ -26,6 +26,10 @@ export function LandingView({ onGetStarted }: { onGetStarted: (view: "dashboard"
         {/* Glow backdrop */}
         <div className="absolute top-1/2 left-1/2 -z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/20 blur-3xl" />
 
+        <p className="mb-4 text-sm font-bold tracking-wide text-primary sm:text-base">
+          Welcome, future study star!
+        </p>
+
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-bold text-primary backdrop-blur mb-6 shadow-sm">
           <Sparkles className="size-3.5" />
           <span>Anime AI Study Companion · Gemini 1.5 & Local Ollama</span>
